@@ -385,6 +385,7 @@ export class EditorManager {
     }
     this.render();
     this.updateStatus();
+    bus.emit('editor:active', this.activeTab);
   }
 
   onDelete(p) {
