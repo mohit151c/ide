@@ -1,0 +1,23 @@
+name: Build Fedora RPM
+# Run manually from the Actions tab to rebuild the installer on Fedora itself.
+on:
+  workflow_dispatch:
+
+jobs:
+  rpm:
+    runs-on: ubuntu-latest
+    container: fedora:41
+    steps:
+      - name: Install build tools
+        run: dnf install -y git nodejs npm gcc-c++ make python3 rpm-build xz which findutils
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: npm ci
+      - name: Test
+        run: npm run lint && npm test
+      - name: Build RPM
+        run: npx electron-builder --linux rpm --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aether-ide-rpm
+          path: dist/*.rpm

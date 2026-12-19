@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aether-neon">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; script-src 'self' app: 'unsafe-eval'; worker-src 'self' app: blob:; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: data: blob:; font-src 'self' app: data:; connect-src 'self' app: data: blob:;" />
+  <title>Aether IDE</title>
+  <link rel="stylesheet" href="app://aether/node_modules/@xterm/xterm/css/xterm.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="bg-glow" aria-hidden="true"></div>
+  <div id="app">
+    <header id="titlebar">
+      <div class="tb-left">
+        <div class="logo-mark" title="Aether IDE"><img src="app://aether/build/icons/icon.svg" alt="" /></div>
+        <nav id="menubar"></nav>
+      </div>
+      <div class="tb-center">
+        <button id="cmd-search" class="cmd-search" title="Search files and commands (Ctrl+P)">
+          <span class="i" data-icon="search"></span><span id="cmd-search-label">Aether</span><kbd>Ctrl P</kbd>
+        </button>
+      </div>
+      <div class="tb-right">
+        <div class="run-group" id="run-group">
+          <select id="sim-select" title="Simulator for Verilog / SystemVerilog / UVM"></select>
+          <button id="btn-run" class="run-btn" title="Run current file (F5)"><span class="i" data-icon="play"></span><span>Run</span></button>
+          <button id="btn-stop" class="stop-btn" title="Stop (Shift+F5)" disabled><span class="i" data-icon="stop"></span></button>
+        </div>
+        <div class="layout-toggles">
+          <button class="icon-btn" id="tgl-sidebar" title="Toggle side bar (Ctrl+B)"><span class="i" data-icon="sidebar"></span></button>
+          <button class="icon-btn" id="tgl-panel" title="Toggle panel (Ctrl+J)"><span class="i" data-icon="panel"></span></button>
+          <button class="icon-btn" id="tgl-chat" title="Toggle Claude chat (Ctrl+Alt+I)"><span class="i" data-icon="sparkle"></span></button>
+        </div>
+        <div class="win-controls">
+          <button id="win-min" title="Minimize"><span class="i" data-icon="min"></span></button>
+          <button id="win-max" title="Maximize"><span class="i" data-icon="max"></span></button>
+          <button id="win-close" class="close" title="Close"><span class="i" data-icon="x"></span></button>
+        </div>
+      </div>
+    </header>
+
+    <div id="main">
+      <aside id="activitybar">
+        <div class="ab-top">
+          <button data-view="explorer" title="Explorer (Ctrl+Shift+E)" class="active"><span class="i" data-icon="files"></span></button>
+          <button data-view="search" title="Search (Ctrl+Shift+F)"><span class="i" data-icon="search"></span></button>
+          <button data-view="git" title="Source control (Ctrl+Shift+G)"><span class="i" data-icon="git"></span><span class="badge" id="git-badge" hidden></span></button>
+          <button data-view="run" title="Run &amp; simulate"><span class="i" data-icon="rocket"></span></button>
+          <button data-view="toolchains" title="Languages &amp; toolchains"><span class="i" data-icon="cube"></span></button>
+        </div>
+        <div class="ab-bottom">
+          <button id="ab-claude" title="Claude (Ctrl+Alt+I)"><span class="i" data-icon="sparkle"></span></button>
+          <button id="ab-settings" title="Settings (Ctrl+,)"><span class="i" data-icon="gear"></span></button>
+        </div>
+      </aside>
+
+      <section id="sidebar">
+        <div class="view" id="view-explorer"></div>
+        <div class="view" id="view-search" hidden></div>
+        <div class="view" id="view-git" hidden></div>
+        <div class="view" id="view-run" hidden></div>
+        <div class="view" id="view-toolchains" hidden></div>
+      </section>
+      <div class="sash v" id="sash-left"></div>
+
+      <section id="center">
+        <div id="editor-area">
+          <div id="tabs" class="tabs"></div>
+          <div id="breadcrumbs"></div>
+          <div id="editor-stack">
+            <div id="editor-host"></div>
+            <div id="special-host" hidden></div>
+            <div id="welcome"></div>
+          </div>
+        </div>
+        <div class="sash h" id="sash-bottom"></div>
+        <div id="panel">
+          <div class="panel-head">
+            <div class="panel-tabs">
+              <button data-ptab="terminal" class="active">Terminal</button>
+              <button data-ptab="problems">Problems <span class="count" id="problems-count">0</span></button>
+            </div>
+            <div class="term-tabs" id="term-tabs"></div>
+            <div class="panel-actions">
+              <button class="icon-btn" id="term-new" title="New terminal (Ctrl+Shift+`)"><span class="i" data-icon="plus"></span></button>
+              <button class="icon-btn" id="term-kill" title="Kill terminal"><span class="i" data-icon="trash"></span></button>
+              <button class="icon-btn" id="panel-max" title="Maximize panel"><span class="i" data-icon="chevup"></span></button>
+              <button class="icon-btn" id="panel-close" title="Hide panel"><span class="i" data-icon="x"></span></button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="terminal-host"></div>
+            <div id="problems-host" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="sash v" id="sash-right"></div>
+      <section id="chat"></section>
+    </div>
+
+    <footer id="statusbar">
+      <div class="sb-left">
+        <span class="sb-item" id="sb-branch" hidden><span class="i" data-icon="branch"></span><span></span></span>
+        <span class="sb-item" id="sb-problems"><span class="i" data-icon="alert"></span><span>0</span></span>
+        <span class="sb-item" id="sb-run" hidden></span>
+      </div>
+      <div class="sb-right">
+        <span class="sb-item" id="sb-cursor"></span>
+        <span class="sb-item" id="sb-indent"></span>
+        <span class="sb-item" id="sb-lang"></span>
+        <span class="sb-item clickable" id="sb-python" hidden title="Choose Python interpreter"></span>
+        <span class="sb-item clickable" id="sb-claude" title="Claude"><span class="i" data-icon="sparkle"></span><span>Claude</span></span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="overlay-root"></div>
+  <div id="toasts"></div>
+
+  <script src="app://aether/node_modules/@xterm/xterm/lib/xterm.js"></script>
+  <script src="app://aether/node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <script src="app://aether/node_modules/@xterm/addon-web-links/lib/addon-web-links.js"></script>
+  <script src="app://aether/node_modules/marked/lib/marked.umd.js"></script>
+  <script src="app://aether/node_modules/dompurify/dist/purify.min.js"></script>
+  <script src="app://aether/node_modules/monaco-editor/min/vs/loader.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
