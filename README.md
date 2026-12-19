@@ -8,7 +8,7 @@ A multi-window desktop IDE for Fedora with one-click Run for C, C++, Python, Ver
 
 ## Install on Fedora
 
-1. Download **`Aether-IDE-<version>.x86_64.rpm`** from the [Releases page](https://github.com/mohit151c/ide/releases/latest).
+1. Get **`Aether-IDE-<version>.x86_64.rpm`**: download it from the [Releases page](https://github.com/mohit151c/ide/releases) if one is published, or build it on GitHub: **Actions → Build Fedora RPM → Run workflow**, then download the `aether-ide-rpm` artifact and unzip it. (You can also build it locally, see below.)
 2. Double-click the file. GNOME Software opens; click **Install**.
    *Or* in a terminal: `sudo dnf install ./Aether-IDE-*.x86_64.rpm`
 3. Open the app grid (press the Super key) and click the **Aether IDE** icon.
